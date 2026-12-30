@@ -121,9 +121,8 @@ DOWNLOAD YOUR REEL
 </a>
 </div>
 
+ 
 <script type="module">
-import { createReel } from "./editor.js";
-
 const button = document.getElementById("startEditing");
 const videoInput = document.getElementById("video");
 const preview = document.getElementById("preview");
@@ -136,7 +135,7 @@ videoInput.addEventListener("change", function() {
   if (file) {
     preview.src = URL.createObjectURL(file);
     preview.hidden = false;
-    status.textContent = "Video uploaded. Ready to edit!";
+    status.textContent = "Video uploaded!";
   }
 });
 
@@ -149,11 +148,12 @@ button.addEventListener("click", async function() {
   }
 
   button.disabled = true;
-  downloadLink.hidden = true;
   status.textContent = "Loading editing engine...";
 
   try {
-    const reel = await createReel(file, function(percent) {
+    const editor = await import("./editor.js");
+
+    const reel = await editor.createReel(file, percent => {
       status.textContent = "Editing: " + percent + "%";
     });
 
@@ -166,14 +166,15 @@ button.addEventListener("click", async function() {
     status.textContent = "Your Reel is ready!";
 
   } catch (error) {
-    console.error("FFmpeg Error:", error);
-    status.textContent = "Editing failed: " + String(error);
+    console.error(error);
+    status.textContent = "Error: " + String(error);
 
   } finally {
     button.disabled = false;
   }
 });
 </script>
+
 
 </body>
 </html>
