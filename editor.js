@@ -5,7 +5,9 @@ const ffmpeg = new FFmpeg();
 
 let isLoaded = false;
 
-// Load video editing engine
+const baseURL =
+  "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm";
+
 export async function loadEditor(onProgress = () => {}) {
   if (isLoaded) return true;
 
@@ -17,13 +19,9 @@ export async function loadEditor(onProgress = () => {}) {
     console.log("FFmpeg:", message);
   });
 
-  const baseURL =
-  "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm";
-
   await ffmpeg.load({
     classWorkerURL:
       "https://bossedits475-glitch.github.io/rebels-ai-editor/worker.js",
-
     coreURL: `${baseURL}/ffmpeg-core.js`,
     wasmURL: `${baseURL}/ffmpeg-core.wasm`
   });
@@ -32,11 +30,57 @@ export async function loadEditor(onProgress = () => {}) {
   return true;
 }
 
+// Read selected video safely
+async function readVideoFile(file) {
+  if (!file || !file.size) {
+    throw new Error("Please select a valid video file.");
+  }
+
+  try {
+    const buffer = await file.arrayBuffer();
+    return new Uint8Array(buffer);
+  } catch (firstError) {
+    console.warn("ArrayBuffer failed. Trying FileReader...", firstError);
+
+    return await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        if (!reader.result) {
+          reject(new Error("Video data is empty."));
+          return;
+        }
+
+        resolve(new Uint8Array(reader.result));
+      };
+
+      reader.onerror = () => {
+        reject(new Error(
+          "Browser cannot read this video. Please select it again."
+        ));
+      };
+
+      reader.onabort = () => {
+        reject(new Error("Video reading was cancelled."));
+      };
+
+      reader.readAsArrayBuffer(file);
+    });
+  }
+}
+
 // Convert video to vertical Reel format
 export async function createReel(videoFile, onProgress = () => {}) {
-  if (!videoFile || videoFile.size === 0) {
-    throw new Error("Video file is empty or missing.");
+  console.log("Starting video reading...");
+
+  // Read file BEFORE loading FFmpeg
+  const videoData = await readVideoFile(videoFile);
+
+  if (!videoData.length) {
+    throw new Error("Video data is empty.");
   }
+
+  console.log("Video loaded:", videoData.length, "bytes");
 
   await loadEditor(onProgress);
 
@@ -44,21 +88,11 @@ export async function createReel(videoFile, onProgress = () => {}) {
   const outputName = "rebels_reel.mp4";
 
   try {
-    console.log("Reading video file...");
+    console.log("Writing video to FFmpeg...");
 
-    const arrayBuffer = await videoFile.arrayBuffer();
-    const videoData = new Uint8Array(arrayBuffer);
-
-    if (videoData.length === 0) {
-      throw new Error("Could not read video data.");
-    }
-
-    console.log("Video size:", videoData.length, "bytes");
-
-    console.log("Writing video into FFmpeg...");
     await ffmpeg.writeFile(inputName, videoData);
 
-    console.log("Starting video conversion...");
+    console.log("Converting video...");
 
     const exitCode = await ffmpeg.exec([
       "-i", inputName,
@@ -79,9 +113,11 @@ export async function createReel(videoFile, onProgress = () => {}) {
 
     const output = await ffmpeg.readFile(outputName);
 
-    if (!output || output.length === 0) {
+    if (!output || !output.length) {
       throw new Error("Converted video is empty.");
     }
+
+    console.log("Conversion completed!");
 
     return new Blob([output], {
       type: "video/mp4"
