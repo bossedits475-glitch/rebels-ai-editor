@@ -14,8 +14,7 @@ export async function loadEditor(onProgress = () => {}) {
     onProgress(Math.round(progress * 100));
   });
 
-  const baseURL = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd";
-
+ const baseURL = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm";
   await ffmpeg.load({
   classWorkerURL: "https://bossedits475-glitch.github.io/rebels-ai-editor/worker.js",
 
