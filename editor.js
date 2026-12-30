@@ -18,7 +18,7 @@ export async function loadEditor(onProgress = () => {}) {
   });
 
   const baseURL =
-    "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm";
+  "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm";
 
   await ffmpeg.load({
     classWorkerURL:
