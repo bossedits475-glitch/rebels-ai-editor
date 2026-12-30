@@ -63,6 +63,7 @@ video {
   width: 100%;
   margin-top: 15px;
   border-radius: 10px;
+  background: #000;
 }
 
 button {
@@ -88,6 +89,10 @@ button:disabled {
   color: #eaff00;
   text-align: center;
 }
+
+#status {
+  overflow-wrap: anywhere;
+}
 </style>
 </head>
 
@@ -103,7 +108,7 @@ button:disabled {
 
   <label class="upload">
     Choose Your Video
-    <input type="file" id="video" accept="video/*">
+    <input type="file" id="video" accept="video/mp4,video/*">
   </label>
 
   <video id="preview" controls hidden></video>
@@ -133,41 +138,87 @@ const preview = document.getElementById("preview");
 const status = document.getElementById("status");
 const downloadLink = document.getElementById("downloadLink");
 
-videoInput.addEventListener("change", function() {
-  const file = this.files[0];
+let selectedVideo = null;
+let previewURL = null;
+let downloadURL = null;
 
-  if (file) {
-    preview.src = URL.createObjectURL(file);
-    preview.hidden = false;
-    status.textContent = "Video uploaded!";
-    downloadLink.hidden = true;
+videoInput.addEventListener("change", function() {
+
+  const file = this.files && this.files[0];
+
+  selectedVideo = null;
+
+  if (previewURL) {
+    URL.revokeObjectURL(previewURL);
+    previewURL = null;
   }
+
+  if (downloadURL) {
+    URL.revokeObjectURL(downloadURL);
+    downloadURL = null;
+  }
+
+  preview.hidden = true;
+  preview.removeAttribute("src");
+  downloadLink.hidden = true;
+
+  if (!file) {
+    status.textContent = "No video selected.";
+    return;
+  }
+
+  if (!file.type.startsWith("video/")) {
+    status.textContent = "Please select a valid video.";
+    videoInput.value = "";
+    return;
+  }
+
+  selectedVideo = file;
+
+  previewURL = URL.createObjectURL(file);
+  preview.src = previewURL;
+  preview.hidden = false;
+
+  status.textContent =
+    "Video uploaded: " + (file.size / (1024 * 1024)).toFixed(2) + " MB";
 });
 
 button.addEventListener("click", async function() {
 
-  const file = videoInput.files[0];
-
-  if (!file) {
+  if (!selectedVideo) {
     status.textContent = "Please upload a video first!";
     return;
   }
 
   button.disabled = true;
   downloadLink.hidden = true;
-  status.textContent = "Loading editing engine...";
 
   try {
 
+    status.textContent = "Reading video file...";
+
+    // Create a fresh File reference before processing
+    const videoCopy = new File(
+      [await selectedVideo.arrayBuffer()],
+      "input_video.mp4",
+      { type: selectedVideo.type || "video/mp4" }
+    );
+
+    status.textContent = "Loading editing engine...";
+
     const editor = await import("./editor.js");
 
-    const reel = await editor.createReel(file, percent => {
+    const reel = await editor.createReel(videoCopy, percent => {
       status.textContent = "Editing: " + percent + "%";
     });
 
-    const url = URL.createObjectURL(reel);
+    if (downloadURL) {
+      URL.revokeObjectURL(downloadURL);
+    }
 
-    downloadLink.href = url;
+    downloadURL = URL.createObjectURL(reel);
+
+    downloadLink.href = downloadURL;
     downloadLink.download = "Rebels-Reel.mp4";
     downloadLink.hidden = false;
 
@@ -176,13 +227,22 @@ button.addEventListener("click", async function() {
   } catch (error) {
 
     console.error("FFmpeg Error:", error);
-    status.textContent = "Error: " + String(error);
+
+    status.textContent =
+      "Error: " + (error.message || String(error));
 
   } finally {
 
     button.disabled = false;
 
   }
+
+});
+
+window.addEventListener("beforeunload", function() {
+
+  if (previewURL) URL.revokeObjectURL(previewURL);
+  if (downloadURL) URL.revokeObjectURL(downloadURL);
 
 });
 
