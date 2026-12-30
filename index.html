@@ -7,13 +7,15 @@
 <title>Rebels AI Editor</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
   background: #090909;
   color: white;
-  font-family: Arial;
+  font-family: Arial, sans-serif;
   padding: 20px;
 }
 
@@ -27,7 +29,9 @@ h1 {
   font-size: 28px;
 }
 
-p { color: #aaa; }
+p {
+  color: #aaa;
+}
 
 .panel {
   background: #191919;
@@ -90,39 +94,39 @@ button:disabled {
 <body>
 
 <header>
-<h1>REBEL AI EDITOR</h1>
-<p>Create. Edit. Evolve.</p>
+  <h1>REBEL AI EDITOR</h1>
+  <p>CREATE. EDIT. EVOLVE.</p>
 </header>
 
 <div class="panel">
-<h2>Upload Your Video</h2>
+  <h2>Upload Your Video</h2>
 
-<label class="upload">
-Choose Your Video
-<input type="file" id="video" accept="video/*">
-</label>
+  <label class="upload">
+    Choose Your Video
+    <input type="file" id="video" accept="video/*">
+  </label>
 
-<video id="preview" controls hidden></video>
+  <video id="preview" controls hidden></video>
 </div>
 
 <div class="panel">
-<h2>AI Editing Studio</h2>
-<p>Format: 9:16 Vertical Reel</p>
-<p>Quality: 1080p target</p>
+  <h2>AI Editing Studio</h2>
+  <p>Format: 9:16 Vertical Reel</p>
+  <p>Quality: 1080p target</p>
 
-<button id="startEditing" type="button">
-START AI EDITING
-</button>
+  <button id="startEditing" type="button">
+    START AI EDITING
+  </button>
 
-<p id="status">Ready to edit</p>
+  <p id="status">Ready to edit</p>
 
-<a id="downloadLink" hidden>
-DOWNLOAD YOUR REEL
-</a>
+  <a id="downloadLink" hidden>
+    DOWNLOAD YOUR REEL
+  </a>
 </div>
 
- 
 <script type="module">
+
 const button = document.getElementById("startEditing");
 const videoInput = document.getElementById("video");
 const preview = document.getElementById("preview");
@@ -136,10 +140,12 @@ videoInput.addEventListener("change", function() {
     preview.src = URL.createObjectURL(file);
     preview.hidden = false;
     status.textContent = "Video uploaded!";
+    downloadLink.hidden = true;
   }
 });
 
 button.addEventListener("click", async function() {
+
   const file = videoInput.files[0];
 
   if (!file) {
@@ -148,9 +154,11 @@ button.addEventListener("click", async function() {
   }
 
   button.disabled = true;
+  downloadLink.hidden = true;
   status.textContent = "Loading editing engine...";
 
   try {
+
     const editor = await import("./editor.js");
 
     const reel = await editor.createReel(file, percent => {
@@ -166,19 +174,18 @@ button.addEventListener("click", async function() {
     status.textContent = "Your Reel is ready!";
 
   } catch (error) {
-    console.error(error);
+
+    console.error("FFmpeg Error:", error);
     status.textContent = "Error: " + String(error);
 
   } finally {
-    button.disabled = false;
-  }
-});
-</script>
 
-<script>
-document.getElementById("startEditing").onclick = function() {
-  alert("BUTTON WORKING!");
-};
+    button.disabled = false;
+
+  }
+
+});
+
 </script>
 
 </body>
