@@ -17,15 +17,18 @@ export async function loadEditor(onProgress = () => {}) {
   const baseURL = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd";
 
   await ffmpeg.load({
-    coreURL: await toBlobURL(
-      `${baseURL}/ffmpeg-core.js`,
-      "text/javascript"
-    ),
-    wasmURL: await toBlobURL(
-      `${baseURL}/ffmpeg-core.wasm`,
-      "application/wasm"
-    )
-  });
+  classWorkerURL: "https://bossedits475-glitch.github.io/rebels-ai-editor/worker.js",
+
+  coreURL: await toBlobURL(
+    `${baseURL}/ffmpeg-core.js`,
+    "text/javascript"
+  ),
+
+  wasmURL: await toBlobURL(
+    `${baseURL}/ffmpeg-core.wasm`,
+    "application/wasm"
+  )
+});
 
   isLoaded = true;
   return true;
