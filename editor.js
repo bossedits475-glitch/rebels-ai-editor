@@ -15,16 +15,17 @@ export async function loadEditor(onProgress = () => {}) {
   });
 
  const baseURL = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm";
-  await ffmpeg.load({
+await ffmpeg.load({
   classWorkerURL: "https://bossedits475-glitch.github.io/rebels-ai-editor/worker.js",
 
   coreURL: `${baseURL}/ffmpeg-core.js`,
-wasmURL: `${baseURL}/ffmpeg-core.wasm`
-  )
+  wasmURL: `${baseURL}/ffmpeg-core.wasm`
 });
 
-  isLoaded = true;
-  return true;
+isLoaded = true;
+return true;
+
+  
 }
 
 // Convert video to vertical Reel format
