@@ -80,7 +80,9 @@ button.addEventListener("click", async () => {
     downloadLink.hidden = false;
     status.textContent = "Your Reel is ready!";
   } catch (error) {
-    status.textContent = "Error: " + error.message;
+  console.error("FFmpeg Error:", error);
+  status.textContent = "Error: " + String(error);
+}
   } finally {
     button.disabled = false;
   }
