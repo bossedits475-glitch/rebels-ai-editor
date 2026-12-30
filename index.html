@@ -36,7 +36,9 @@ Choose Your Video
 <h2>AI Editing Studio</h2>
 <p>Format: 9:16 Vertical Reel</p>
 <p>Quality: 1080p target</p>
-<button onclick="alert('AI Editing Engine coming soon!')">START AI EDITING</button>
+<button id="startEditing">START AI EDITING</button>
+<p id="status">Ready to edit</p>
+<a id="downloadLink" hidden>DOWNLOAD YOUR REEL</a>
 </div>
 <script>
 document.getElementById('video').addEventListener('change',function(){
