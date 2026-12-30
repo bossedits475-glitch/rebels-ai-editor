@@ -50,5 +50,41 @@ preview.hidden=false;
 });
 </script>
 <script type="module" src="./editor.js"></script>
+<script type="module">
+import { createReel } from "./editor.js";
+
+const button = document.getElementById("startEditing");
+const videoInput = document.getElementById("video");
+const status = document.getElementById("status");
+const downloadLink = document.getElementById("downloadLink");
+
+button.addEventListener("click", async () => {
+  const file = videoInput.files[0];
+
+  if (!file) {
+    status.textContent = "Please upload a video first!";
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "Loading editing engine...";
+
+  try {
+    const reel = await createReel(file, percent => {
+      status.textContent = `Editing: ${percent}%`;
+    });
+
+    const url = URL.createObjectURL(reel);
+    downloadLink.href = url;
+    downloadLink.download = "Rebels-Reel.mp4";
+    downloadLink.hidden = false;
+    status.textContent = "Your Reel is ready!";
+  } catch (error) {
+    status.textContent = "Error: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
 </body>
 </html>
