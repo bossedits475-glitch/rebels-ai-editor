@@ -661,11 +661,29 @@ startButton.addEventListener("click", async () => {
       "rebels-input.mp4",
       { type: selectedVideo.type || "video/mp4" }
     );
+const reel = await editor.createReel(
+  safeFile,
+  {
+    templateName: templates[selectedIndex].name,
 
-    const reel = await editor.createReel(safeFile, percent => {
-      status.textContent = "Exporting video: " + percent + "%";
-    });
+    colors: {
+      background: bg.value,
+      main: main.value,
+      highlight: highlight.value,
+      graphics: graphicsColor.value
+    },
 
+    captions: document.getElementById("captions").checked,
+    graphics: document.getElementById("graphics").checked,
+    effects: document.getElementById("effects").checked,
+    transitions: document.getElementById("transitions").checked,
+    sounds: document.getElementById("sounds").checked
+  },
+  percent => {
+    status.textContent = "Exporting video: " + percent + "%";
+  }
+);
+   
     if (downloadURL) URL.revokeObjectURL(downloadURL);
 
     downloadURL = URL.createObjectURL(reel);
