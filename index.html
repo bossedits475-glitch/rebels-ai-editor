@@ -7,9 +7,7 @@
 <title>Rebels AI Editor</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -43,19 +41,9 @@ header p {
   margin: 17px 0;
 }
 
-h2 {
-  color: #eaff00;
-  font-size: 19px;
-}
-
-h3 {
-  font-size: 15px;
-}
-
-.muted {
-  color: #999;
-  font-size: 13px;
-}
+h2 { color: #eaff00; font-size: 19px; }
+h3 { font-size: 15px; }
+.muted { color: #999; font-size: 13px; }
 
 .upload {
   display: block;
@@ -65,9 +53,7 @@ h3 {
   border-radius: 12px;
 }
 
-input {
-  max-width: 100%;
-}
+input { max-width: 100%; }
 
 video {
   width: 100%;
@@ -93,9 +79,7 @@ video {
   cursor: pointer;
 }
 
-.template.selected {
-  border-color: #eaff00;
-}
+.template.selected { border-color: #eaff00; }
 
 .template-art {
   height: 105px;
@@ -109,23 +93,11 @@ video {
   text-shadow: 0 2px 8px #000;
 }
 
-.template-info {
-  padding: 10px;
-}
+.template-info { padding: 10px; }
+.template-info strong { display: block; font-size: 13px; }
+.template-info small { color: #999; font-size: 11px; }
 
-.template-info strong {
-  display: block;
-  font-size: 13px;
-}
-
-.template-info small {
-  color: #999;
-  font-size: 11px;
-}
-
-button {
-  cursor: pointer;
-}
+button { cursor: pointer; }
 
 .action {
   width: 100%;
@@ -137,6 +109,11 @@ button {
   color: #111;
   font-weight: bold;
   font-size: 14px;
+}
+
+.action:disabled {
+  opacity: .5;
+  cursor: wait;
 }
 
 .secondary {
@@ -160,9 +137,7 @@ button {
   font-size: 11px;
 }
 
-.palette.active {
-  border: 2px solid #eaff00;
-}
+.palette.active { border: 2px solid #eaff00; }
 
 .swatches {
   display: flex;
@@ -246,13 +221,8 @@ button {
 }
 
 @media (min-width: 650px) {
-  body {
-    max-width: 850px;
-    margin: auto;
-  }
-  .template-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
+  body { max-width: 850px; margin: auto; }
+  .template-grid { grid-template-columns: repeat(3, 1fr); }
 }
 </style>
 </head>
@@ -266,13 +236,11 @@ button {
 
 <section class="panel">
   <h2>01. Upload Your Video</h2>
-
   <label class="upload">
     Choose Your Video
     <br>
     <input type="file" id="video" accept="video/*">
   </label>
-
   <video id="preview" controls hidden></video>
   <p class="muted">Upload a video to start editing.</p>
 </section>
@@ -280,18 +248,13 @@ button {
 <section class="panel">
   <h2>02. Choose Your Template</h2>
   <p class="muted">Choose a style for your Reel.</p>
-
   <div class="template-grid" id="templateGrid"></div>
-
   <p id="selectedName">Selected: Dark Motivation</p>
 </section>
 
 <section class="panel">
   <h2>03. Color Customization</h2>
-  <p class="muted">
-    Every template has its own color palettes.
-    Choose a preset or create your own.
-  </p>
+  <p class="muted">Every template has its own color palettes. Choose a preset or create your own.</p>
 
   <h3>Ready-made Color Themes</h3>
   <div class="color-options" id="paletteOptions"></div>
@@ -318,169 +281,108 @@ button {
     <input type="color" id="graphicsColor" value="#ffffff">
   </label>
 
-  <button class="action secondary" id="resetColors">
-    RESET TEMPLATE COLORS
-  </button>
+  <button class="action secondary" id="resetColors">RESET TEMPLATE COLORS</button>
 </section>
 
 <section class="panel">
   <h2>04. Style Preview</h2>
 
   <div class="preview-box" id="stylePreview">
-    <div class="preview-caption" id="previewCaption">
-      NEVER GIVE UP
-    </div>
+    <div class="preview-caption" id="previewCaption">NEVER GIVE UP</div>
     <div id="previewSub">BETTER THAN YESTERDAY</div>
   </div>
 
   <h3>Template Customization</h3>
 
-  <label class="option">
-    Animated Captions
+  <label class="option">Animated Captions
     <input type="checkbox" id="captions" checked>
   </label>
 
-  <label class="option">
-    Motion Graphics
+  <label class="option">Motion Graphics
     <input type="checkbox" id="graphics" checked>
   </label>
 
-  <label class="option">
-    Video Effects
+  <label class="option">Video Effects
     <input type="checkbox" id="effects" checked>
   </label>
 
-  <label class="option">
-    Transitions
+  <label class="option">Transitions
     <input type="checkbox" id="transitions" checked>
   </label>
 
-  <label class="option">
-    Sound Effects
+  <label class="option">Sound Effects
     <input type="checkbox" id="sounds" checked>
   </label>
 
-  <button class="action" id="applyTemplate">
-    APPLY TEMPLATE SETTINGS
-  </button>
+  <button class="action" id="applyTemplate">APPLY TEMPLATE SETTINGS</button>
+  <button class="action secondary" id="customize">MANUAL CUSTOMIZE</button>
 
-  <button class="action secondary" id="customize">
-    MANUAL CUSTOMIZE
-  </button>
-
-  <p id="templateStatus" class="muted">
-    Select a template to begin.
-  </p>
+  <p id="templateStatus" class="muted">Select a template to begin.</p>
 </section>
 
 <section class="panel">
   <h2>05. Export Your Reel</h2>
   <p class="muted">Current basic export: vertical 9:16 video conversion.</p>
 
-  <button class="action" id="startEditing">
-    START VIDEO EXPORT
-  </button>
-
+  <button class="action" id="startEditing">START VIDEO EXPORT</button>
   <p id="status">Ready to edit</p>
 
-  <a id="downloadLink" hidden>
-    DOWNLOAD YOUR REEL
-  </a>
+  <a id="downloadLink" hidden>DOWNLOAD YOUR REEL</a>
 </section>
 
 <script type="module">
 
 const templates = [
-  {
-    name: "Dark Motivation",
-    desc: "Powerful and dramatic",
-    palettes: [
-      ["Neon Yellow","#090909","#eaff00","#d4af37","#ffffff"],
-      ["Power Red","#120707","#ff315a","#ff9b54","#ffffff"],
-      ["Electric Blue","#050d19","#00d9ff","#327bff","#ffffff"]
-    ]
-  },
-  {
-    name: "Luxury Gold",
-    desc: "Premium and elegant",
-    palettes: [
-      ["Royal Gold","#080808","#d4af37","#fff0a0","#ffffff"],
-      ["Silver Elite","#101010","#c9d1d9","#ffffff","#888888"],
-      ["Rose Gold","#170c10","#e8a0a8","#ffdae0","#ffffff"]
-    ]
-  },
-  {
-    name: "Cinematic Pro",
-    desc: "Movie-style visuals",
-    palettes: [
-      ["Film Orange","#101010","#ff9c42","#e8d3a0","#ffffff"],
-      ["Teal Cinema","#061514","#43d9c2","#f0b36b","#ffffff"],
-      ["Classic Film","#101010","#ffffff","#bbbbbb","#e5c07b"]
-    ]
-  },
-  {
-    name: "Podcast Master",
-    desc: "Professional captions",
-    palettes: [
-      ["Studio Purple","#100b1c","#b88cff","#e4caff","#ffffff"],
-      ["Podcast Blue","#071323","#36a9ff","#7de1ff","#ffffff"],
-      ["Studio Green","#07140d","#39df86","#a4ffc5","#ffffff"]
-    ]
-  },
-  {
-    name: "Viral Energy",
-    desc: "Fast and energetic",
-    palettes: [
-      ["Viral Pink","#160817","#ff40a6","#ffe45c","#ffffff"],
-      ["Electric Lime","#0a1105","#b6ff00","#00e5a8","#ffffff"],
-      ["Hot Orange","#190c05","#ff702b","#ffe05a","#ffffff"]
-    ]
-  },
-  {
-    name: "Anime Impact",
-    desc: "Anime-inspired graphics",
-    palettes: [
-      ["Anime Neon","#09051a","#c15cff","#00e5ff","#ffffff"],
-      ["Anime Red","#180707","#ff3030","#ffb000","#ffffff"],
-      ["Anime Yellow","#111000","#f5ed00","#ff7b00","#ffffff"]
-    ]
-  },
-  {
-    name: "Neon Glitch",
-    desc: "Digital glitch style",
-    palettes: [
-      ["Cyber Cyan","#050c15","#00ffff","#ff00aa","#ffffff"],
-      ["Cyber Purple","#10051a","#b400ff","#00f0ff","#ffffff"],
-      ["Cyber Green","#031009","#00ff80","#d4ff00","#ffffff"]
-    ]
-  },
-  {
-    name: "Documentary Pro",
-    desc: "Storytelling and B-roll",
-    palettes: [
-      ["Earth Tone","#17130e","#c99c63","#e7d3ad","#ffffff"],
-      ["Neutral","#111111","#dddddd","#999999","#ffffff"],
-      ["Forest","#08130d","#8cbd8d","#d5e5ba","#ffffff"]
-    ]
-  },
-  {
-    name: "Lifestyle Aesthetic",
-    desc: "Soft and clean visuals",
-    palettes: [
-      ["Pastel Pink","#21151a","#ffb8cb","#ffe1e9","#ffffff"],
-      ["Soft Blue","#101c28","#9bd8f5","#d7f0ff","#ffffff"],
-      ["Cream","#211b12","#e9d6ad","#fff1d3","#ffffff"]
-    ]
-  },
-  {
-    name: "3D Motion Studio",
-    desc: "Bold motion graphics",
-    palettes: [
-      ["3D Electric","#080d1c","#4f8cff","#b16cff","#ffffff"],
-      ["3D Gold","#100c05","#ffc400","#ff7b00","#ffffff"],
-      ["3D Emerald","#06130f","#00d69b","#7dffd9","#ffffff"]
-    ]
-  }
+  { name:"Dark Motivation", desc:"Powerful and dramatic", palettes:[
+    ["Neon Yellow","#090909","#eaff00","#d4af37","#ffffff"],
+    ["Power Red","#120707","#ff315a","#ff9b54","#ffffff"],
+    ["Electric Blue","#050d19","#00d9ff","#327bff","#ffffff"]
+  ]},
+  { name:"Luxury Gold", desc:"Premium and elegant", palettes:[
+    ["Royal Gold","#080808","#d4af37","#fff0a0","#ffffff"],
+    ["Silver Elite","#101010","#c9d1d9","#ffffff","#888888"],
+    ["Rose Gold","#170c10","#e8a0a8","#ffdae0","#ffffff"]
+  ]},
+  { name:"Cinematic Pro", desc:"Movie-style visuals", palettes:[
+    ["Film Orange","#101010","#ff9c42","#e8d3a0","#ffffff"],
+    ["Teal Cinema","#061514","#43d9c2","#f0b36b","#ffffff"],
+    ["Classic Film","#101010","#ffffff","#bbbbbb","#e5c07b"]
+  ]},
+  { name:"Podcast Master", desc:"Professional captions", palettes:[
+    ["Studio Purple","#100b1c","#b88cff","#e4caff","#ffffff"],
+    ["Podcast Blue","#071323","#36a9ff","#7de1ff","#ffffff"],
+    ["Studio Green","#07140d","#39df86","#a4ffc5","#ffffff"]
+  ]},
+  { name:"Viral Energy", desc:"Fast and energetic", palettes:[
+    ["Viral Pink","#160817","#ff40a6","#ffe45c","#ffffff"],
+    ["Electric Lime","#0a1105","#b6ff00","#00e5a8","#ffffff"],
+    ["Hot Orange","#190c05","#ff702b","#ffe05a","#ffffff"]
+  ]},
+  { name:"Anime Impact", desc:"Anime-inspired graphics", palettes:[
+    ["Anime Neon","#09051a","#c15cff","#00e5ff","#ffffff"],
+    ["Anime Red","#180707","#ff3030","#ffb000","#ffffff"],
+    ["Anime Yellow","#111000","#f5ed00","#ff7b00","#ffffff"]
+  ]},
+  { name:"Neon Glitch", desc:"Digital glitch style", palettes:[
+    ["Cyber Cyan","#050c15","#00ffff","#ff00aa","#ffffff"],
+    ["Cyber Purple","#10051a","#b400ff","#00f0ff","#ffffff"],
+    ["Cyber Green","#031009","#00ff80","#d4ff00","#ffffff"]
+  ]},
+  { name:"Documentary Pro", desc:"Storytelling and B-roll", palettes:[
+    ["Earth Tone","#17130e","#c99c63","#e7d3ad","#ffffff"],
+    ["Neutral","#111111","#dddddd","#999999","#ffffff"],
+    ["Forest","#08130d","#8cbd8d","#d5e5ba","#ffffff"]
+  ]},
+  { name:"Lifestyle Aesthetic", desc:"Soft and clean visuals", palettes:[
+    ["Pastel Pink","#21151a","#ffb8cb","#ffe1e9","#ffffff"],
+    ["Soft Blue","#101c28","#9bd8f5","#d7f0ff","#ffffff"],
+    ["Cream","#211b12","#e9d6ad","#fff1d3","#ffffff"]
+  ]},
+  { name:"3D Motion Studio", desc:"Bold motion graphics", palettes:[
+    ["3D Electric","#080d1c","#4f8cff","#b16cff","#ffffff"],
+    ["3D Gold","#100c05","#ffc400","#ff7b00","#ffffff"],
+    ["3D Emerald","#06130f","#00d69b","#7dffd9","#ffffff"]
+  ]}
 ];
 
 let selectedIndex = 0;
@@ -490,7 +392,6 @@ let downloadURL = null;
 
 const grid = document.getElementById("templateGrid");
 const paletteOptions = document.getElementById("paletteOptions");
-
 const bg = document.getElementById("bgColor");
 const main = document.getElementById("mainColor");
 const highlight = document.getElementById("highlightColor");
@@ -513,7 +414,6 @@ function selectPalette(palette) {
   main.value = palette[2];
   highlight.value = palette[3];
   graphicsColor.value = palette[4];
-
   renderPalettes();
   updatePreview();
 }
@@ -525,19 +425,27 @@ function renderPalettes() {
     const button = document.createElement("button");
     button.className = "palette";
 
-    button.innerHTML = `
-      <div class="swatches">
-        <span class="swatch" style="background:${p[1]}"></span>
-        <span class="swatch" style="background:${p[2]}"></span>
-        <span class="swatch" style="background:${p[3]}"></span>
-      </div>
-      ${p[0]}
-    `;
+    if (
+      bg.value === p[1] &&
+      main.value === p[2] &&
+      highlight.value === p[3] &&
+      graphicsColor.value === p[4]
+    ) button.classList.add("active");
 
-    button.addEventListener("click", () => {
-      selectPalette(p);
+    const swatches = document.createElement("div");
+    swatches.className = "swatches";
+
+    [p[1], p[2], p[3]].forEach(color => {
+      const span = document.createElement("span");
+      span.className = "swatch";
+      span.style.background = color;
+      swatches.appendChild(span);
     });
 
+    button.appendChild(swatches);
+    button.appendChild(document.createTextNode(p[0]));
+
+    button.addEventListener("click", () => selectPalette(p));
     paletteOptions.appendChild(button);
   });
 }
@@ -581,10 +489,9 @@ function renderTemplates() {
 
 function applyTemplate() {
   updatePreview();
-
   document.getElementById("templateStatus").textContent =
     templates[selectedIndex].name +
-    " settings applied to the studio preview. Video rendering integration is the next development step.";
+    " settings applied to the studio preview. More rendering features are still under development.";
 }
 
 document.getElementById("applyTemplate")
@@ -597,7 +504,10 @@ document.getElementById("customize")
   });
 
 [bg, main, highlight, graphicsColor].forEach(input => {
-  input.addEventListener("input", updatePreview);
+  input.addEventListener("input", () => {
+    updatePreview();
+    renderPalettes();
+  });
 });
 
 document.getElementById("resetColors")
@@ -618,7 +528,6 @@ const startButton = document.getElementById("startEditing");
 
 videoInput.addEventListener("change", function() {
   const file = this.files[0];
-
   if (!file) return;
 
   if (!file.type.startsWith("video/")) {
@@ -654,40 +563,33 @@ startButton.addEventListener("click", async () => {
   try {
     const editor = await import("./editor.js");
 
-    const buffer = await selectedVideo.arrayBuffer();
+    // Use the original uploaded file directly to reduce memory use.
+    const safeFile = selectedVideo;
 
-    const safeFile = new File(
-      [buffer],
-      "rebels-input.mp4",
-      { type: selectedVideo.type || "video/mp4" }
+    const reel = await editor.createReel(
+      safeFile,
+      {
+        templateName: templates[selectedIndex].name,
+        colors: {
+          background: bg.value,
+          main: main.value,
+          highlight: highlight.value,
+          graphics: graphicsColor.value
+        },
+        captions: document.getElementById("captions").checked,
+        graphics: document.getElementById("graphics").checked,
+        effects: document.getElementById("effects").checked,
+        transitions: document.getElementById("transitions").checked,
+        sounds: document.getElementById("sounds").checked
+      },
+      percent => {
+        status.textContent = "Exporting video: " + percent + "%";
+      }
     );
-const reel = await editor.createReel(
-  safeFile,
-  {
-    templateName: templates[selectedIndex].name,
 
-    colors: {
-      background: bg.value,
-      main: main.value,
-      highlight: highlight.value,
-      graphics: graphicsColor.value
-    },
-
-    captions: document.getElementById("captions").checked,
-    graphics: document.getElementById("graphics").checked,
-    effects: document.getElementById("effects").checked,
-    transitions: document.getElementById("transitions").checked,
-    sounds: document.getElementById("sounds").checked
-  },
-  percent => {
-    status.textContent = "Exporting video: " + percent + "%";
-  }
-);
-   
     if (downloadURL) URL.revokeObjectURL(downloadURL);
 
     downloadURL = URL.createObjectURL(reel);
-
     downloadLink.href = downloadURL;
     downloadLink.download = "Rebels-Reel.mp4";
     downloadLink.hidden = false;
@@ -710,6 +612,5 @@ window.addEventListener("beforeunload", () => {
 });
 
 </script>
-
 </body>
 </html>
