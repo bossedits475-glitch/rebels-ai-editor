@@ -17,10 +17,7 @@ body {
   font-family: Arial, sans-serif;
 }
 
-header {
-  text-align: center;
-  padding: 18px 0;
-}
+header { text-align: center; padding: 18px 0; }
 
 header h1 {
   color: #eaff00;
@@ -28,10 +25,7 @@ header h1 {
   margin-bottom: 7px;
 }
 
-header p {
-  color: #999;
-  letter-spacing: 2px;
-}
+header p { color: #999; letter-spacing: 2px; }
 
 .panel {
   background: #171717;
@@ -44,7 +38,6 @@ header p {
 h2 { color: #eaff00; font-size: 19px; }
 h3 { font-size: 15px; }
 .muted { color: #999; font-size: 13px; }
-
 .upload {
   display: block;
   text-align: center;
@@ -111,10 +104,7 @@ button { cursor: pointer; }
   font-size: 14px;
 }
 
-.action:disabled {
-  opacity: .5;
-  cursor: wait;
-}
+.action:disabled { opacity: .5; cursor: wait; }
 
 .secondary {
   background: #292929;
@@ -548,7 +538,7 @@ videoInput.addEventListener("change", function() {
   status.textContent = "Video uploaded successfully!";
 });
 
-// VIDEO EXPORT
+// VIDEO EXPORT - FILE READING FIX
 
 startButton.addEventListener("click", async () => {
   if (!selectedVideo) {
@@ -558,38 +548,85 @@ startButton.addEventListener("click", async () => {
 
   startButton.disabled = true;
   downloadLink.hidden = true;
-  status.textContent = "Loading editing engine...";
 
   try {
-    const editor = await import("./editor.js");
+    status.textContent = "Reading video file...";
 
-    // Use the original uploaded file directly to reduce memory use.
-    const safeFile = selectedVideo;
+    // Read the uploaded video using FileReader
+    const buffer = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+
+      reader.onload = () => resolve(reader.result);
+
+      reader.onerror = () => {
+        reject(new Error(
+          "Phone could not read the video. Please select it again."
+        ));
+      };
+
+      reader.onabort = () => {
+        reject(new Error("Video reading was cancelled."));
+      };
+
+      reader.readAsArrayBuffer(selectedVideo);
+    });
+
+    if (!buffer || buffer.byteLength === 0) {
+      throw new Error("Video file is empty or unreadable.");
+    }
+
+    // Preserve original file extension
+    const originalName = selectedVideo.name || "video.mp4";
+    const extensionMatch = originalName.match(/\.[a-zA-Z0-9]+$/);
+    const extension = extensionMatch ? extensionMatch[0] : ".mp4";
+
+    const safeFile = new File(
+      [buffer],
+      "rebels-input" + extension,
+      {
+        type: selectedVideo.type || "video/mp4",
+        lastModified: Date.now()
+      }
+    );
+
+    status.textContent = "Loading editing engine...";
+
+    const editor = await import("./editor.js");
 
     const reel = await editor.createReel(
       safeFile,
       {
         templateName: templates[selectedIndex].name,
+
         colors: {
           background: bg.value,
           main: main.value,
           highlight: highlight.value,
           graphics: graphicsColor.value
         },
+
         captions: document.getElementById("captions").checked,
         graphics: document.getElementById("graphics").checked,
         effects: document.getElementById("effects").checked,
         transitions: document.getElementById("transitions").checked,
         sounds: document.getElementById("sounds").checked
       },
+
       percent => {
         status.textContent = "Exporting video: " + percent + "%";
       }
     );
 
-    if (downloadURL) URL.revokeObjectURL(downloadURL);
+    if (!(reel instanceof Blob)) {
+      throw new Error("Export did not return a valid video file.");
+    }
+
+    if (downloadURL) {
+      URL.revokeObjectURL(downloadURL);
+    }
 
     downloadURL = URL.createObjectURL(reel);
+
     downloadLink.href = downloadURL;
     downloadLink.download = "Rebels-Reel.mp4";
     downloadLink.hidden = false;
@@ -597,7 +634,8 @@ startButton.addEventListener("click", async () => {
     status.textContent = "Video export completed!";
 
   } catch (error) {
-    console.error(error);
+    console.error("Rebels export error:", error);
+
     status.textContent =
       "Error: " + (error.message || String(error));
 
