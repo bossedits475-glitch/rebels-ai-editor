@@ -5,8 +5,33 @@ const ffmpeg = new FFmpeg();
 
 let isLoaded = false;
 
-const baseURL =
-  "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm";
+function readVideoFile(file) {
+  return new Promise((resolve, reject) => {
+    if (!file) {
+      reject(new Error("Video file is missing."));
+      return;
+    }
+
+    if (typeof file.arrayBuffer === "function") {
+      file.arrayBuffer()
+        .then(buffer => resolve(new Uint8Array(buffer)))
+        .catch(reject);
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      resolve(new Uint8Array(reader.result));
+    };
+
+    reader.onerror = () => {
+      reject(new Error("Could not read video file."));
+    };
+
+    reader.readAsArrayBuffer(file);
+  });
+}
 
 export async function loadEditor(onProgress = () => {}) {
   if (isLoaded) return true;
@@ -19,6 +44,9 @@ export async function loadEditor(onProgress = () => {}) {
     console.log("FFmpeg:", message);
   });
 
+  const baseURL =
+    "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm";
+
   await ffmpeg.load({
     classWorkerURL:
       "https://bossedits475-glitch.github.io/rebels-ai-editor/worker.js",
@@ -30,101 +58,140 @@ export async function loadEditor(onProgress = () => {}) {
   return true;
 }
 
-// Read selected video safely
-async function readVideoFile(file) {
-  if (!file || !file.size) {
-    throw new Error("Please select a valid video file.");
+function hexToColorBalance(hex) {
+  const clean = String(hex || "#ffffff").replace("#", "");
+
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) {
+    return "colorbalance=rs=0:gs=0:bs=0";
   }
 
-  try {
-    const buffer = await file.arrayBuffer();
-    return new Uint8Array(buffer);
-  } catch (firstError) {
-    console.warn("ArrayBuffer failed. Trying FileReader...", firstError);
+  const r = parseInt(clean.slice(0, 2), 16) / 255;
+  const g = parseInt(clean.slice(2, 4), 16) / 255;
+  const b = parseInt(clean.slice(4, 6), 16) / 255;
 
-    return await new Promise((resolve, reject) => {
-      const reader = new FileReader();
+  const average = (r + g + b) / 3;
 
-      reader.onload = () => {
-        if (!reader.result) {
-          reject(new Error("Video data is empty."));
-          return;
-        }
+  const rs = ((r - average) * 0.25).toFixed(3);
+  const gs = ((g - average) * 0.25).toFixed(3);
+  const bs = ((b - average) * 0.25).toFixed(3);
 
-        resolve(new Uint8Array(reader.result));
-      };
-
-      reader.onerror = () => {
-        reject(new Error(
-          "Browser cannot read this video. Please select it again."
-        ));
-      };
-
-      reader.onabort = () => {
-        reject(new Error("Video reading was cancelled."));
-      };
-
-      reader.readAsArrayBuffer(file);
-    });
-  }
+  return `colorbalance=rs=${rs}:gs=${gs}:bs=${bs}`;
 }
 
-// Convert video to vertical Reel format
-export async function createReel(videoFile, onProgress = () => {}) {
-  console.log("Starting video reading...");
+function createVideoFilter(settings = {}) {
+  const effectsEnabled = settings.effects !== false;
 
-  // Read file BEFORE loading FFmpeg
-  const videoData = await readVideoFile(videoFile);
+  const contrast = effectsEnabled ? "1.08" : "1";
+  const saturation = effectsEnabled ? "1.12" : "1";
 
-  if (!videoData.length) {
-    throw new Error("Video data is empty.");
+  const mainColor =
+    settings.colors?.main || "#eaff00";
+
+  const colorFilter = hexToColorBalance(mainColor);
+
+  return [
+    "scale=1080:1920:force_original_aspect_ratio=increase",
+    "crop=1080:1920",
+    `eq=contrast=${contrast}:saturation=${saturation}`,
+    colorFilter,
+    "setsar=1"
+  ].join(",");
+}
+
+export async function createReel(
+  videoFile,
+  settings = {},
+  onProgress = () => {}
+) {
+  // Backward compatibility with the old callback argument.
+  if (typeof settings === "function") {
+    onProgress = settings;
+    settings = {};
   }
 
-  console.log("Video loaded:", videoData.length, "bytes");
+  if (!videoFile || videoFile.size === 0) {
+    throw new Error("Video file is empty or missing.");
+  }
 
-  await loadEditor(onProgress);
-
-  const inputName = "input_video.mp4";
-  const outputName = "rebels_reel.mp4";
+  const inputName = "rebels_input.mp4";
+  const outputName = "rebels_output.mp4";
 
   try {
-    console.log("Writing video to FFmpeg...");
+    onProgress(2);
 
+    console.log("Reading video...");
+    const videoData = await readVideoFile(videoFile);
+
+    if (!videoData.length) {
+      throw new Error("Could not read video data.");
+    }
+
+    onProgress(5);
+
+    console.log("Loading FFmpeg...");
+    await loadEditor(onProgress);
+
+    try {
+      await ffmpeg.deleteFile(inputName);
+    } catch (_) {}
+
+    try {
+      await ffmpeg.deleteFile(outputName);
+    } catch (_) {}
+
+    console.log("Writing video...");
     await ffmpeg.writeFile(inputName, videoData);
 
-    console.log("Converting video...");
+    const videoFilter = createVideoFilter(settings);
+
+    console.log("Applying Rebels video settings...");
 
     const exitCode = await ffmpeg.exec([
       "-i", inputName,
-      "-vf",
-      "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920",
+      "-vf", videoFilter,
+      "-map", "0:v:0",
+      "-map", "0:a?",
       "-c:v", "libx264",
       "-preset", "ultrafast",
+      "-crf", "23",
+      "-pix_fmt", "yuv420p",
       "-c:a", "aac",
+      "-b:a", "128k",
       "-movflags", "+faststart",
       outputName
     ]);
 
     if (exitCode !== 0) {
-      throw new Error("Video conversion failed. Exit code: " + exitCode);
+      throw new Error(
+        "Video conversion failed. FFmpeg exit code: " + exitCode
+      );
     }
 
-    console.log("Reading converted video...");
+    console.log("Reading exported video...");
 
     const output = await ffmpeg.readFile(outputName);
 
-    if (!output || !output.length) {
-      throw new Error("Converted video is empty.");
+    if (!output || output.length === 0) {
+      throw new Error("Exported video is empty.");
     }
 
-    console.log("Conversion completed!");
+    onProgress(100);
 
     return new Blob([output], {
       type: "video/mp4"
     });
 
   } catch (error) {
-    console.error("Video processing failed:", error);
+    console.error("Rebels editing error:", error);
     throw error;
+
+  } finally {
+    try {
+      await ffmpeg.deleteFile(inputName);
+    } catch (_) {}
+
+    try {
+      await ffmpeg.deleteFile(outputName);
+    } catch (_) {}
   }
 }
